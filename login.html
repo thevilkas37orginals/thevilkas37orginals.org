@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+< lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE VILKAS 37 — Member Portal</title>
+  <!-- Supabase Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --card: #151517;
+      --red: #991b1b;
+      --red-hover: #b91c1c;
+      --text: #f5f5f5;
+      --muted: #a1a1aa;
+      --border: #27272a;
+    }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--red);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    }
+    h1 { margin: 0 0 6px; font-size: 22px; letter-spacing: 1px; text-align: center; }
+    .tagline { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 24px; letter-spacing: 0.5px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+    .tab {
+      flex: 1; padding: 10px; background: transparent; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    .tab.active { background: var(--red); color: #fff; border-color: var(--red); }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+    input, textarea {
+      width: 100%; padding: 11px 12px; background: #0b0b0c; border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; font-size: 14px; outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--red); }
+    button.primary {
+      width: 100%; margin-top: 20px; padding: 12px; background: var(--red);
+      color: #fff; border: none; border-radius: 8px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: 0.2s;
+    }
+    button.primary:hover { background: var(--red-hover); }
+    .secondary-btn {
+      width: 100%; margin-top: 10px; padding: 10px; background: transparent;
+      color: var(--muted); border: 1px solid var(--border); border-radius: 8px; cursor: pointer;
+    }
+    .hidden { display: none; }
+    .msg {
+      margin-top: 14px; padding: 10px; border-radius: 8px; font-size: 13px; text-align: center;
+      background: #1f1f23; border: 1px solid var(--border);
+    }
+    .msg.error { border-color: #ef4444; color: #fca5a5; }
+    .msg.success { border-color: #22c55e; color: #86efac; }
+    .badge {
+      display: inline-block; padding: 4px 10px; background: var(--red);
+      border-radius: 20px; font-size: 12px; font-weight: 600; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>THE VILKAS 37</h1>
+  <p class="tagline">ONE TEAM · ONE IDENTITY · ONE JOURNEY</p>
+
+  <!-- Auth Section (Login / Signup) -->
+  <div id="auth-section">
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Login</button>
+      <button class="tab" id="tab-signup" onclick="switchTab('signup')">Join (Sign Up)</button>
+    </div>
+
+    <!-- Login Form -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <label>Email</label>
+      <input type="email" id="login-email" required placeholder="your@email.com" />
+      <label>Password</label>
+      <input type="password" id="login-password" required placeholder="••••••••" />
+      <button type="submit" class="primary">Login করুন</button>
+    </form>
+
+    <!-- Signup Form -->
+    <form id="signup-form" class="hidden" onsubmit="handleSignup(event)">
+      <label>Invitation Code (যেমন: VILKAS-001)</label>
+      <input type="text" id="signup-code" required placeholder="VILKAS-001" />
+      <label>Full Name</label>
+      <input type="text" id="signup-name" required placeholder="আপনার পুরো নাম" />
+      <label>Email</label>
+      <input type="email" id="signup-email" required placeholder="your@email.com" />
+      <label>Password</label>
+      <input type="password" id="signup-password" required minlength="6" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" />
+      <button type="submit" class="primary">অ্যাকাউন্ট তৈরি করুন</button>
+    </form>
+  </div>
+
+  <!-- Dashboard Section (লগইনের পর দেখাবে) -->
+  <div id="dashboard-section" class="hidden">
+    <span class="badge" id="dash-member-id">V37-000</span>
+    <h2 id="dash-welcome" style="margin: 0 0 8px; font-size: 18px;">স্বাগতম!</h2>
+    <p id="dash-status" style="font-size: 13px; color: var(--muted); margin: 0 0 16px;"></p>
+
+    <form id="profile-form" onsubmit="handleProfileUpdate(event)">
+      <label>Nickname</label>
+      <input type="text" id="prof-nickname" placeholder="আপনার ডাকনাম" />
+      <label>My Story</label>
+      <textarea id="prof-story" rows="3" placeholder="নিজের সম্পর্কে কিছু লিখুন..."></textarea>
+      <label>Favourite Song</label>
+      <input type="text" id="prof-song" placeholder="প্রিয় গান" />
+      <label>Favourite Movie</label>
+      <input type="text" id="prof-movie" placeholder="প্রিয় সিনেমা" />
+      <label>Personal Quote</label>
+      <input type="text" id="prof-quote" placeholder="আপনার প্রিয় উক্তি" />
+      <button type="submit" class="primary">প্রোফাইল সেভ করুন</button>
+    </form>
+
+    <button class="secondary-btn" onclick="handleLogout()">Logout করুন</button>
+  </div>
+
+  <div id="message" class="msg hidden"></div>
+</div>
+
+<script>
+  // এখানে আপনার Supabase Project Settings -> API থেকে পাওয়া URL ও Key বসান
+  const SUPABASE_URL = 'YOUR_SUPABASE_URL';https://cgbgkpsgksfbakwvtzah.supabase.co/rest/v1/
+  const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';sb_publishable_zJZm4Bt81KKli6FihRpGkw_JyibrOrA
+
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  function showMsg(text, type = '') {
+    const el = document.getElementById('message');
+    el.textContent = text;
+    el.className = 'msg ' + type;
+  }
+
+  function switchTab(tab) {
+    document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('signup-form').classList.toggle('hidden', tab !== 'signup');
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+    document.getElementById('message').classList.add('hidden');
+  }
+
+  async function handleSignup(e) {
+    e.preventDefault();
+    const code = document.getElementById('signup-code').value.trim().toUpperCase();
+    const fullName = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+
+    showMsg('কোড যাচাই করা হচ্ছে...');
+
+    // ১. Invitation Code চেক করুন
+    const { data: invite, error: inviteErr } = await supabaseClient
+      .from('invite_codes')
+      .select('*')
+      .eq('code', code)
+      .eq('is_used', false)
+      .single();
+
+    if (inviteErr || !invite) {
+      return showMsg('ভুল বা ব্যবহৃত Invitation Code!', 'error');
+    }
+
+    // ২. Auth অ্যাকাউন্ট তৈরি করুন
+    const { data: authData, error: authErr } = await supabaseClient.auth.signUp({
+      email, password
+    });
+
+    if (authErr) return showMsg(authErr.message, 'error');
+
+    // ৩. Profiles টেবিলে ডেটা সেভ করুন
+    const { error: profErr } = await supabaseClient.from('profiles').insert({
+      id: authData.user.id,
+      member_id: invite.assigned_member_id,
+      full_name: fullName,
+      is_approved: false
+    });
+
+    if (profErr) return showMsg(profErr.message, 'error');
+
+    // ৪. কোডটি used মার্ক করুন
+    await supabaseClient.from('invite_codes').update({ is_used: true }).eq('code', code);
+
+    showMsg('সফল! এখন Login ট্যাব থেকে লগইন করুন। Admin অনুমোদনের পর সব সুবিধা পাবেন।', 'success');
+    switchTab('login');
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+
+    showMsg('লগইন হচ্ছে...');
+    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+    if (error) return showMsg('লগইন ব্যর্থ: ' + error.message, 'error');
+
+    await loadDashboard(data.user.id);
+  }
+
+  async function loadDashboard(userId) {
+    const { data: profile, error } = await supabaseClient
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error || !profile) return showMsg('প্রোফাইল পাওয়া যায়নি।', 'error');
+
+    document.getElementById('auth-section').classList.add('hidden');
+    document.getElementById('dashboard-section').classList.remove('hidden');
+    document.getElementById('message').classList.add('hidden');
+
+    document.getElementById('dash-member-id').textContent = profile.member_id;
+    document.getElementById('dash-welcome').textContent = `স্বাগতম, ${profile.full_name}!`;
+    document.getElementById('dash-status').textContent = profile.is_approved
+      ? 'স্ট্যাটাস: Approved Member ✅'
+      : 'স্ট্যাটাস: Admin Approval-এর অপেক্ষায় আছেন ⏳';
+
+    document.getElementById('prof-nickname').value = profile.nickname || '';
+    document.getElementById('prof-story').value = profile.my_story || '';
+    document.getElementById('prof-song').value = profile.fav_song || '';
+    document.getElementById('prof-movie').value = profile.fav_movie || '';
+    document.getElementById('prof-quote').value = profile.personal_quote || '';
+  }
+
+  async function handleProfileUpdate(e) {
+    e.preventDefault();
+    const { data: { user } } = await supabaseClient.auth.getUser();
+    if (!user) return;
+
+    const updates = {
+      nickname: document.getElementById('prof-nickname').value.trim(),
+      my_story: document.getElementById('prof-story').value.trim(),
+      fav_song: document.getElementById('prof-song').value.trim(),
+      fav_movie: document.getElementById('prof-movie').value.trim(),
+      personal_quote: document.getElementById('prof-quote').value.trim(),
+    };
+
+    const { error } = await supabaseClient.from('profiles').update(updates).eq('id', user.id);
+    if (error) showMsg('আপডেট ব্যর্থ: ' + error.message, 'error');
+    else showMsg('প্রোফাইল সফলভাবে সেভ হয়েছে!', 'success');
+  }
+
+  async function handleLogout() {
+    await supabaseClient.auth.signOut();
+    document.getElementById('dashboard-section').classList.add('hidden');
+    document.getElementById('auth-section').classList.remove('hidden');
+    showMsg('সফলভাবে লগআউট হয়েছেন।', 'success');
+  }
+
+  // পেজ লোড হলে আগে থেকে লগইন থাকলে ড্যাশবোর্ড দেখাবে
+  (async () => {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    if (session) await loadDashboard(session.user.id);
+  })();
+</script>
+</body>
+
+
